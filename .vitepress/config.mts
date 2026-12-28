@@ -25,7 +25,7 @@ function getPostItems() {
 export default defineConfig({
   title: 'blog',
   description: 'Real-world technical field notes',
-  base: '/blog/',
+  base: '/',
   lang: 'zh-CN',
   cleanUrls: true,
   srcExclude: ['AGENTS.md', 'CLAUDE.md', 'docs/agents/**'],
