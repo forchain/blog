@@ -11,7 +11,8 @@ Real-world **field-note** blog capturing technical problems solved live, with th
 
 ## Workflow pointers
 
-- **Writing, editing, or reviewing a post** (positioning, author voice, verification bar, secret redaction, FAQ format): read `docs/agents/writing.md`.
+- **Writing, editing, or reviewing a post** (positioning, author voice, preferences, verification bar, secret redaction, FAQ format): read `docs/agents/writing.md`.
+- **Learning loop**: when the user corrects output or states a reusable writing/blog preference (tone, structure, tooling, model choice, formatting), update `docs/agents/writing.md` in place right away — keep one-line rules, merge duplicates — and end the reply with one line: `已记入偏好：<summary>`. Use git history for change tracking rather than adding separate log files.
 
 ## Agent skills
 

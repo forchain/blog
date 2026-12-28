@@ -8,13 +8,18 @@ This repo is a collection of **field notes** written *in the moment* while solvi
 
 ## Author voice
 
-Update this section as new patterns show up in the user's requests:
+Keep each rule short and actionable; merge duplicates as new patterns emerge:
 
 - **Direct and pragmatic**: jump straight to the working path; skip fluff and filler.
+- **Short, decisive replies**: prefer concise checklists and concrete commands over long explanations.
 - **Acceptance-first**: a post counts only when the key command/API call is actually executed and verified in the live environment. Never write unverified steps.
-- **Current tooling**: use mainstream, current models and versions as of the writing date (avoid legacy examples like old model IDs).
+
+## Blog preferences
+
+- **Current tooling & models**: use mainstream, current models and versions as of the writing date (e.g. `gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna`), never legacy IDs (`gpt-4o`, `gpt-4o-mini`, `o3-mini`).
 - **Zero friction for readers**: include every required command, flag (e.g. `--scope user`), file path, and expected output so a reader can reproduce it end-to-end without getting stuck.
 - **Simple main flow, gotchas in FAQ**: keep the body as the shortest path that succeeds once; move errors, edge cases, and "why" explanations (like disabling `taste-learning`) to the FAQ at the end.
+- **GitHub-friendly + VitePress**: keep `posts/YYYY-MM-DD-<slug>.md` and `README.md` directly readable on GitHub, with `public/CNAME` and `base: '/'` for `blog.outlier.name`. Default branch is `main`.
 
 ## Post workflow
 
