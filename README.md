@@ -13,6 +13,7 @@
 
 | 日期 | 标题 | 标签 |
 | --- | --- | --- |
+| 2026-12-29 | [路由器开了 PassWall 还是打不开 Gemini，切到分流总节点还直接 OOM 了](posts/2026-12-29-openwrt-passwall-gemini-oom-node-fix.md) | `OpenWrt` `PassWall` `Gemini` |
 | 2026-12-28 | [Agent 跑长任务老是半路停下来，我试着给 Command Code 接上 OpenAI API](posts/2026-12-28-command-code-openai-api-key-byok.md) | `Command Code` `OpenAI` `BYOK` |
 
 ## 这些记录是怎么来的？
