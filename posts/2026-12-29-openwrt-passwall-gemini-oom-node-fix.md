@@ -12,15 +12,15 @@ description: 路由器 GL-MT3000 装了 OpenWrt + PassWall，明明规则里已�
 
 ![只走路由器 PassWall 时打开 Gemini 提示地区不支持](../assets/openwrt-passwall-gemini-unsupported.png)
 
-但只要我在 Mac 上把 Shadowrocket 打开，切到同一个机场里的 `VLESS-ws-gia.dag.fan` 节点，刷新一下就进了：
+但只要我在 Mac 上把 Shadowrocket 打开，切到同一个机场里的 `VLESS-ws-gia.example.com` 节点，刷新一下就进了：
 
-![本机开启 Shadowrocket 后使用 VLESS-ws-gia.dag.fan 节点](../assets/openwrt-passwall-gemini-shadowrocket.png)
+![本机开启 Shadowrocket 后使用直连 US 节点（域名已遮罩）](../assets/openwrt-passwall-gemini-shadowrocket.png)
 
 我本来以为是规则漏了 Gemini 的域名，补一条分流规则就能解决。让 Agent 上路由器顺着日志和内存一路查下来，才发现真正的问题比想象中有意思得多。
 
 **一句话目标**：不依赖本机 Shadowrocket，让局域网设备只靠路由器 PassWall 就能稳定打开 `https://gemini.google.com/app`。
 
-> **安全提示**：本文所有截图均为真实抓取，仅对 Gemini 侧边栏的个人会话标题和账户区域做了局部高斯模糊遮罩；节点 `uuid` 与 `ws_path` 等凭据未写入仓库。
+> **安全提示**：本文所有截图均为真实抓取，仅对节点域名、Gemini 侧边栏的个人会话标题和账户区域做了局部高斯模糊遮罩；正文中节点域名与公网出口 IP 均已替换为示例占位符，节点 `uuid` 与 `ws_path` 等凭据未写入仓库。
 
 ---
 
@@ -51,7 +51,7 @@ Swap:             0           0           0
 
 - 设备：GL-MT3000，总内存 **480 MiB**，**没有 Swap**。
 - PassWall 模式：使用 `gfwlist` + `proxy_host` + `chnlist`（`TCP/UDP 默认代理模式` 设为 `不代理`）。
-- 本机对比：Mac 上的 Shadowrocket 正在运行 `VLESS-ws-gia.dag.fan`（出口 `185.201.226.242`，US）。
+- 本机对比：Mac 上的 Shadowrocket 正在运行 `VLESS-ws-gia.example.com`（出口 `203.0.113.10`，US）。
 
 ---
 
@@ -61,7 +61,7 @@ Swap:             0           0           0
 
 先在 LuCI 的 **服务 → PassWall → 基本设置** 看一眼：
 
-![修复前 PassWall 主节点指向 233boy-ws-us.dag.group](../assets/openwrt-passwall-gemini-before.png)
+![修复前 PassWall 主节点指向 CF 中转节点（域名已遮罩）](../assets/openwrt-passwall-gemini-before.png)
 
 再看 **模式** 标签页：
 
@@ -87,8 +87,8 @@ passwall.cfg0d3fd6.enabled='1'
 
 这里马上发现一个差异：
 
-- **PassWall 实际在跑的主节点**是 `29ttfHTf`（`233boy-ws-us.dag.group`，域名套了 Cloudflare，出口 IP `172.93.43.110`）。
-- **Shadowrocket 实际在跑的节点**是 `VLESS-ws-gia.dag.fan`（直连 `185.201.226.242`）。
+- **PassWall 实际在跑的主节点**是 `29ttfHTf`（`233boy-ws-us.example.org`，域名套了 Cloudflare，出口 IP `198.51.100.20`）。
+- **Shadowrocket 实际在跑的节点**是 `VLESS-ws-gia.example.com`（直连 `203.0.113.10`）。
 
 ### 2. 验证 Gemini 相关域名有没有命中 ipset
 
@@ -123,7 +123,7 @@ PageNavigationTimeoutError: page.goto timed out after 15000ms waiting for domcon
 navigation committed at "https://gemini.google.com/app" with document.readyState="loading".
 ```
 
-在路由器上直接经 `233boy-ws-us.dag.group` 的本地 Socks 端口（`127.0.0.1:1070`）测速，确认它的出口虽然也是 US（`172.93.43.110`，`AS25820 IT7 Networks Inc`），但经由 Cloudflare 中转，访问 Google 明显偏慢：
+在路由器上直接经 `233boy-ws-us.example.org` 的本地 Socks 端口（`127.0.0.1:1070`）测速，确认它的出口虽然也是 US（`198.51.100.20`，`AS25820 IT7 Networks Inc`），但经由 Cloudflare 中转，访问 Google 明显偏慢：
 
 ```text
 https://www.google.com/generate_204 -> HTTP=204 TIME=1.906126s
@@ -134,7 +134,7 @@ https://gemini.google.com/ -> HTTP=200 TIME=3.040529s
 
 ## 踩坑实录：切到“分流总节点”直接 OOM
 
-看配置时我注意到路由器里本来就配好了一个分流总节点 `myshunt`（里面 `OpenAI` 规则用的 `geosite:category-ai-!cn`，已经包含 `gemini.google.com`、`aistudio.google.com`、`bard.google.com`，并且指向 `233boy-ws-gia.dag.fan`）。
+看配置时我注意到路由器里本来就配好了一个分流总节点 `myshunt`（里面 `OpenAI` 规则用的 `geosite:category-ai-!cn`，已经包含 `gemini.google.com`、`aistudio.google.com`、`bard.google.com`，并且指向 `233boy-ws-gia.example.com`）。
 
 我顺手先试着把 PassWall 主节点切到 `myshunt` 并重启：
 
@@ -167,7 +167,7 @@ ssh root@192.168.8.1 'dmesg | grep -iE "oom|killed process|xray" | tail -n 10'
 
 ## 最终修复方案（低内存 + 稳定直连）
 
-与其硬上 `myshunt` 把路由器内存挤爆，不如让 **dnsmasq 继续负责域名分流**（`gfwlist` + `proxy_host` + `chnlist`），只把 PassWall 的主节点直接切换到和 Shadowrocket 一致的 **`233boy-ws-gia.dag.fan`（`mhSgzKH0`）**。
+与其硬上 `myshunt` 把路由器内存挤爆，不如让 **dnsmasq 继续负责域名分流**（`gfwlist` + `proxy_host` + `chnlist`），只把 PassWall 的主节点直接切换到和 Shadowrocket 一致的 **`233boy-ws-gia.example.com`（`mhSgzKH0`）**。
 
 ### 1. 切换主节点并重启 PassWall
 
@@ -175,9 +175,9 @@ ssh root@192.168.8.1 'dmesg | grep -iE "oom|killed process|xray" | tail -n 10'
 ssh root@192.168.8.1 'uci set passwall.@global[0].node=mhSgzKH0 && uci commit passwall && /etc/init.d/passwall restart'
 ```
 
-也可以在 LuCI 的 **服务 → PassWall → 基本设置 → 主要 → 代理节点** 中直接选择 `Xray VLESS：[233boy-ws-gia.dag.fan]` 并保存应用：
+也可以在 LuCI 的 **服务 → PassWall → 基本设置 → 主要 → 代理节点** 中直接选择 `Xray VLESS：[233boy-ws-gia.example.com]` 并保存应用：
 
-![修复后 PassWall 主节点已切换为 233boy-ws-gia.dag.fan](../assets/openwrt-passwall-gemini-after.png)
+![修复后 PassWall 主节点已切换为直连 US 节点（域名已遮罩）](../assets/openwrt-passwall-gemini-after.png)
 
 ### 2. 检查 Xray 内存占用与出口
 
@@ -199,7 +199,7 @@ VmRSS:	   25504 kB
               total        used        free      shared  buff/cache   available
 Mem:         491320      366060       33700       11036       91560       97800
 Swap:             0           0           0
-ip=185.201.226.242
+ip=203.0.113.10
 colo=LAX
 loc=US
 G204=204 TIME=0.944872s
@@ -209,9 +209,9 @@ G204=204 TIME=0.944872s
 
 | 方案 | Xray 常驻内存 (VmRSS) | `generate_204` 耗时 | 状态 |
 | --- | --- | --- | --- |
-| 原节点 `233boy-ws-us.dag.group` | — | `1.91s` | 经 CF 中转，浏览器访问 Gemini 超时/不支持 |
+| 原节点 `233boy-ws-us.example.org` | — | `1.91s` | 经 CF 中转，浏览器访问 Gemini 超时/不支持 |
 | 分流总节点 `myshunt` | **`127.5 MB`** | 不通 | 触发 OOM-Killer 被杀 |
-| **直连节点 `233boy-ws-gia.dag.fan`** | **`25.5 MB`**（省 5 倍） | **`0.94s`** | 稳定运行，剩余可用内存 ~98 MB |
+| **直连节点 `233boy-ws-gia.example.com`** | **`25.5 MB`**（省 5 倍） | **`0.94s`** | 稳定运行，剩余可用内存 ~98 MB |
 
 ---
 
@@ -247,4 +247,4 @@ scutil --nc stop "Shadowrocket"
 
 ---
 
-**一匹老码** · 本文由一匹老码与 Agent 协作完成：Agent 通过 SSH 排查了 GL-MT3000 上的 PassWall 配置、`ipset` 命中情况、`dmesg` OOM 日志和节点出口 IP，复现了 `myshunt` 触发 OOM 的问题，将主节点切换为低内存的 `233boy-ws-gia.dag.fan`，并在关闭本机 Shadowrocket 后用独立浏览器空间完成了端到端验证与真实截图遮罩。
+**一匹老码** · 本文由一匹老码与 Agent 协作完成：Agent 通过 SSH 排查了 GL-MT3000 上的 PassWall 配置、`ipset` 命中情况、`dmesg` OOM 日志和节点出口 IP，复现了 `myshunt` 触发 OOM 的问题，将主节点切换为低内存的直连节点 `233boy-ws-gia.example.com`，并在关闭本机 Shadowrocket 后用独立浏览器空间完成了端到端验证与真实截图遮罩。
