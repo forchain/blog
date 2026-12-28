@@ -8,7 +8,7 @@
 
 | 日期 | 标题 | 标签 |
 | --- | --- | --- |
-| 2026-12-28 | [在 Command Code 中配置 OpenAI API Key（以 `gpt-6.3-astra` 为例）](posts/2026-12-28-command-code-openai-api-key-byok.md) | `Command Code` `OpenAI` `BYOK` |
+| 2026-12-28 | [Agent 跑长任务老是半路停下来，我试着给 Command Code 接上 OpenAI API](posts/2026-12-28-command-code-openai-api-key-byok.md) | `Command Code` `OpenAI` `BYOK` |
 
 ## 目录结构
 
