@@ -1,28 +1,24 @@
-# blog
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.png">
+  <img src="./assets/banner-light.png" alt="问题终结者 · 一匹老码的实战笔记" width="100%">
+</picture>
 
-> Connect yourself to the world
+[阅读博客](https://blog.outlier.name/) · [创刊记](about.md) · [实战记录](#实战记录)
 
-一个直接基于 GitHub 维护的 Markdown 技术博客，无需构建工具即可在 GitHub 网页端流畅阅读。
+我是一匹老码。以前工作中碰到一个问题，好不容易解决了，想着有空写篇教程。等真有空了，早忘了当时是多加了哪个参数才跑通的。
 
-## 文章目录
+现在我跟 Agent 一起解决问题，边试边记。这里留下来的东西，给以后想不起来的我，也给今天刚好卡在同一个地方的你。
+
+## 实战记录
 
 | 日期 | 标题 | 标签 |
 | --- | --- | --- |
 | 2026-12-28 | [Agent 跑长任务老是半路停下来，我试着给 Command Code 接上 OpenAI API](posts/2026-12-28-command-code-openai-api-key-byok.md) | `Command Code` `OpenAI` `BYOK` |
 
-## 目录结构
+## 这些记录是怎么来的？
 
-```text
-.
-├── README.md          # 博客首页与文章目录索引
-├── posts/             # 文章正文（按 YYYY-MM-DD-slug.md 命名）
-├── assets/            # 图片与静态资源
-├── LICENSE
-└── .gitignore
-```
+- **先说为什么。** 你可能没听过 Command Code，但你可能也遇到过 Agent 干到一半就停下来等你。
+- **留下现场。** 哪一步报错，改了什么，最后看到什么输出才算跑通，尽量放在一起写。
+- **保护隐私。** 涉及工作数据时，保留关键条件，换一套测试数据重新跑，用这次脱敏复演的记录写文章。
 
-## 写作约定
-
-- 新文章统一放在 `posts/` 目录下，文件名格式：`YYYY-MM-DD-英文短标题.md`。
-- 文中引用的图片放在 `assets/` 下，使用相对路径引用（例如 `../assets/xxx.png`），确保在 GitHub 页面正常渲染。
-- 每篇新文章发布后，在上方「文章目录」表格顶部追加一行记录。
+[为什么我要做一个叫「问题终结者」的技术博客 →](about.md)
