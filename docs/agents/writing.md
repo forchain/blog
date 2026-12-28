@@ -29,7 +29,7 @@ Keep each rule short and actionable; merge duplicates as new patterns emerge:
 1. **Record as you go**: capture versions, inputs, actual outputs, errors, fixes and final checks during the run. Use screenshots or video for visual steps and distinguish examples from observations.
    - **Private work**: extract the general problem and constraints, then have the agent rerun it with synthetic data in an isolated test environment. Publish only safe evidence from that run and explain relevant differences.
    - **Existing posts**: for editorial revisions, use recorded evidence without rerunning the tutorial. Preserve corrected tool names and narrow unsupported claims. Never reconstruct missing observations.
-2. **Redact secrets**: replace every API key, token, or credential with a placeholder (`sk-proj-xxxxxxxxxxxxxxxxxxxx`) before writing any file.
+2. **Redact secrets**: replace every API key, token, or credential with a placeholder (`sk-proj-xxxxxxxxxxxxxxxxxxxx`) before writing any file; for screenshots, mask/blur only the sensitive fields on the real capture instead of using AI-synthesized images, preserving the field-note authenticity.
 3. **Create the post** at `posts/YYYY-MM-DD-<english-slug>.md`:
    - Title, real-world motivation, one-line goal, and security note if credentials are involved.
    - Prerequisites with version check commands and expected output.
