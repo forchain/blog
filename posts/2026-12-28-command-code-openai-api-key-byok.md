@@ -1,3 +1,7 @@
+---
+description: 每个月有 500 美元的 API 额度，跑长任务却还得盯着 Agent。换到 Command Code，明明用了自己的 Key，怎么又碰上了周额度限制？
+---
+
 # Agent 跑长任务老是半路停下来，我试着给 Command Code 接上 OpenAI API
 
 一匹老码 · 2026-12-28

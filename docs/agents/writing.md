@@ -41,8 +41,10 @@ Keep each rule short and actionable; merge duplicates as new patterns emerge:
 
 ## Editorial scope
 
+- 「问题终结者」以问号和完成勾为站点标识。「一匹老码」只用于作者身份，避免用马作为网站主题。
+
 - Cover reproducible technical problems from work or life. Keep incomplete reproductions as private drafts until verified.
-- Update the home page with a problem-led summary and latest link. Prepare a draft PR for author review before publication.
+- Treat the site and GitHub README as two reader-facing home pages. Keep 问题终结者, 一匹老码, visual identity and problem-led article links consistent across both. Prepare a draft PR for author review before publication.
 
 ## Completion criteria
 
@@ -50,3 +52,4 @@ Keep each rule short and actionable; merge duplicates as new patterns emerge:
 - Zero plaintext secrets in the repo (`git diff` checked).
 - Post lives under `posts/YYYY-MM-DD-<slug>.md` and is linked from `README.md`.
 - Pushing to the default branch triggers the GitHub publishing workflow (when configured under `.github/workflows/`).
+- Add a problem-led `description` in post frontmatter for the automatic home list. Keep the first H1 as the title.

@@ -23,26 +23,35 @@ function getPostItems() {
 }
 
 export default defineConfig({
-  title: 'blog',
-  description: 'Real-world technical field notes',
+  title: '问题终结者',
+  head: [
+    ['link', { rel: 'icon', href: '/mark.svg' }],
+    ['meta', { property: 'og:site_name', content: '问题终结者' }],
+    ['meta', { property: 'og:image', content: 'https://blog.outlier.name/share.png' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+  ],
+  description: '一匹老码的实战记录。为什么会遇到这个问题，踩了哪些坑，最后怎么跑通的。',
   base: '/',
   lang: 'zh-CN',
   cleanUrls: true,
   srcExclude: ['AGENTS.md', 'CLAUDE.md', 'docs/agents/**'],
   themeConfig: {
+    logo: '/mark.svg',
     nav: [
       { text: '首页', link: '/' },
-      { text: '文章', link: '/posts/2026-12-28-command-code-openai-api-key-byok' },
+      { text: '实战记录', link: '/#notes' },
+      { text: '关于本站', link: '/about' },
     ],
-    sidebar: [
+    sidebar: { '/posts/': [
       {
         text: '实战记录',
         items: getPostItems(),
       },
-    ],
+    ] },
     socialLinks: [{ icon: 'github', link: 'https://github.com/forchain/blog' }],
     search: {
       provider: 'local',
+      options: { translations: { button: { buttonText: '搜索', buttonAriaLabel: '搜索文章' } } },
     },
     outline: {
       level: [2, 3],
