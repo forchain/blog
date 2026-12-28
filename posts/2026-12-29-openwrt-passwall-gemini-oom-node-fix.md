@@ -210,8 +210,9 @@ G204=204 TIME=0.944872s
 | 方案 | Xray 常驻内存 (VmRSS) | `generate_204` 耗时 | 状态 |
 | --- | --- | --- | --- |
 | 原节点 `233boy-ws-us.example.org` | — | `1.91s` | 经 CF 中转，浏览器访问 Gemini 超时/不支持 |
-| 分流总节点 `myshunt` | **`127.5 MB`** | 不通 | 触发 OOM-Killer 被杀 |
-| **直连节点 `233boy-ws-gia.example.com`** | **`25.5 MB`**（省 5 倍） | **`0.94s`** | 稳定运行，剩余可用内存 ~98 MB |
+| 分流总节点 `myshunt`（无 Swap） | **`127.5 MB`** | 不通 | 触发 OOM-Killer 被杀 |
+| 直连节点 `233boy-ws-gia.example.com` | **`25.5 MB`**（省 5 倍） | **`0.94s`** | 稳定运行，剩余可用内存 ~98 MB |
+| **分流总节点 `myshunt`（外接 SSD 1GB Swap）** | **峰值 `225.7 MB` / 稳态 `119.6 MB`** | **`1.70s`（热态）** | **无 OOM，完整分流 + Gemini App 正常** |
 
 ---
 
@@ -231,15 +232,79 @@ scutil --nc stop "Shadowrocket"
 
 ---
 
+## 进阶：外接 SSD 配 1GB Swap，救活 `myshunt` 分流总节点
+
+如果不想只用单节点，而是想真正把 `myshunt`（按 `geosite` 分流 AI / YouTube / Crypto / Direct）跑起来，这台 GL-MT3000 刚好外接了一块 SSD（`/dev/sda2` 挂载在 `/mnt/data_sda2`，ext4，剩余约 31.2 GB）。直接给它加一个 1GB 持久化 Swap：
+
+### 1. 创建并启用 Swapfile
+
+```bash
+ssh root@192.168.8.1 '
+dd if=/dev/zero of=/mnt/data_sda2/swapfile bs=1M count=1024
+chmod 600 /mnt/data_sda2/swapfile
+mkswap /mnt/data_sda2/swapfile
+swapon /mnt/data_sda2/swapfile
+uci add fstab swap
+uci set fstab.@swap[-1].device="/mnt/data_sda2/swapfile"
+uci set fstab.@swap[-1].enabled="1"
+uci commit fstab
+cat /proc/swaps
+free -m
+'
+```
+
+实际输出（写入耗时约 55s）：
+
+```text
+Setting up swapspace version 1, size = 1024 MiB (1073737728 bytes)
+Filename                Type        Size    Used    Priority
+/mnt/data_sda2/swapfile file        1048572 0       -2
+              total        used        free      shared  buff/cache   available
+Mem:         491320      375884       14432       11036      101004       87936
+Swap:       1048572           0     1048572
+```
+
+### 2. 切回 `myshunt` 并观察内存峰值
+
+```bash
+ssh root@192.168.8.1 'uci set passwall.@global[0].node=myshunt && uci commit passwall && /etc/init.d/passwall restart'
+```
+
+这次没有触发 OOM-Killer，但有个很值得记下来的真实细节：**启动加载 `geosite.dat` + `geoip.dat` 时，`xray` 内存峰值冲到了 `225.7 MB RSS`，系统把约 `140 MB` 挤进了 Swap，启动过程花了约 1 分 46 秒**。等稳态后回落到：
+
+```text
+Name:   xray
+State:  S (sleeping)
+VmSize: 1557488 kB
+VmRSS:   122476 kB
+VmSwap:    3940 kB
+              total        used        free      shared  buff/cache   available
+Mem:         491320      386512       15604         560       89204       87848
+Swap:       1048572      133376      915196
+```
+
+LuCI 界面上也可以看到 `代理节点` 已经切为 `Xray 分流：[分流总节点]`，并多出了 **分流规则** 标签页：
+
+![外接 SSD 配置 1GB Swap 后，PassWall 分流总节点稳定运行](../assets/openwrt-passwall-gemini-myshunt.png)
+
+### 3. 关闭 Shadowrocket 复测本机 Gemini App
+
+先确认路由器连通（`ROUTER_G204=204 T=1.696705s`，出口为 `203.0.113.10` / US），再临时停掉本机 Shadowrocket：
+
+- 本机 `curl -4 https://www.google.com/generate_204`：`MAC_V4_G204=204 T=1.765806s`
+- 对本机安装的 Gemini App（Safari WebApp）发送 `cmd+r` 重载后读取页面状态，正常停留在 `Where should we start?`、`Chat`、`Turn on temporary chat`，不再出现地区不支持提示。
+
+---
+
 ## 常见疑问（FAQ）
 
 ### 1. 为什么 IPv6 没有被 PassWall 接管？会不会有泄漏？
 
 这次排查还顺带看到 `passwall.@global_forwarding[0].ipv6_tproxy='0'` 且 `dhcp.@dnsmasq[0].filter_aaaa='0'`，路由器 LAN 下发了公网 IPv6（`2409:8a55:...`），但 `ip6tables` 里 `PSW` 链直接 `RETURN`，`psw_gfw6` / `psw_black6` 没有任何规则引用（`References: 0`）。这次单节点切换后在 IPv4 下已经能稳定打开 Gemini；如果你之后再遇到偶尔被判定成国内 IP，可以进一步开启 PassWall 的 IPv6 透明代理（该固件内核已自带 `ip6table_mangle` 与 `nf_tproxy_ipv6`），或在 dnsmasq 中开启 `filter_aaaa='1'`。
 
-### 2. 以后真想在 GL-MT3000 上用 `myshunt` 分流总节点怎么办？
+### 2. 为什么配了 Swap 以后，切回 `myshunt` 启动还是那么慢？
 
-先排查大内存进程：这次 `tailscaled` 就占了约 **88.7 MB**。如果在 512MB 内存路由器上开 `myshunt`，建议先给路由器挂外置存储开 Swap，或者精简 `geosite.dat` / `geoip.dat` 规则并关掉不常用的后台服务。
+因为加载 `geosite.dat` + `geoip.dat` 的瞬间峰值达到了 **225.7 MB RSS**，加上 `tailscaled`（约 88.7 MB），物理内存会被压到只剩约 20 MB 并触发换页，所以重启后要等约 1～2 分钟才能进入稳态（稳态后 `xray` 仅占 ~120 MB RSS，可用内存回到 ~86 MB）。如果追求极速重启和更低延迟，单节点直连（`25.5 MB RSS`、`0.94s`）依然更轻快；如果需要按类别分流到不同地区节点（AI / Crypto / YouTube 各走各的节点），加 Swap 后 `myshunt` 完全可用。
 
 ### 3. 为什么文章里没有把 PassWall 的完整节点 JSON 贴出来？
 
@@ -247,4 +312,4 @@ scutil --nc stop "Shadowrocket"
 
 ---
 
-**一匹老码** · 本文由一匹老码与 Agent 协作完成：Agent 通过 SSH 排查了 GL-MT3000 上的 PassWall 配置、`ipset` 命中情况、`dmesg` OOM 日志和节点出口 IP，复现了 `myshunt` 触发 OOM 的问题，将主节点切换为低内存的直连节点 `233boy-ws-gia.example.com`，并在关闭本机 Shadowrocket 后用独立浏览器空间完成了端到端验证与真实截图遮罩。
+**一匹老码** · 本文由一匹老码与 Agent 协作完成：Agent 通过 SSH 排查了 GL-MT3000 上的 PassWall 配置、`ipset` 命中情况、`dmesg` OOM 日志和节点出口 IP，先用低内存直连节点跑通，再应要求在外接 SSD 上创建并持久化 1GB Swap、切回 `myshunt` 分流总节点，并在关闭本机 Shadowrocket 后完成了本机 Gemini App 与独立浏览器的端到端验证及真实截图遮罩。
